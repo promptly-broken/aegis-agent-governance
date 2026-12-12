@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from difflib import SequenceMatcher
 import itertools
 import math
@@ -117,12 +118,50 @@ def _node_subst_cost(
     return (0.35 * jaccard_distance) + (0.15 * shared_val_dist)
 
 
+def _multiset_symmetric_diff(c1: Counter, c2: Counter) -> int:
+    """Minimum insertions/deletions to align two multisets of incident neighbor tool names."""
+    return sum((c1 - c2).values()) + sum((c2 - c1).values())
+
+
+def _induced_ged_from_assignment(
+    g1: nx.DiGraph,
+    g2: nx.DiGraph,
+    nodes1: List[Tuple[Any, Dict[str, Any]]],
+    nodes2: List[Tuple[Any, Dict[str, Any]]],
+    node_cost_matrix: np.ndarray,
+    row_ind: np.ndarray,
+    col_ind: np.ndarray,
+) -> float:
+    """Compute exact induced GED (node substitution + edge diff) for a given bipartite node mapping."""
+    n1, n2 = len(nodes1), len(nodes2)
+    node_cost = float(node_cost_matrix[row_ind, col_ind].sum())
+
+    node_map: Dict[Any, Any] = {}
+    for r, c in zip(row_ind, col_ind):
+        if r < n1 and c < n2:
+            node_map[nodes1[r][0]] = nodes2[c][0]
+
+    mapped_edges_g1 = set()
+    for u, v in g1.edges():
+        u_mapped = node_map.get(u)
+        v_mapped = node_map.get(v)
+        if u_mapped is not None and v_mapped is not None:
+            mapped_edges_g1.add((u_mapped, v_mapped))
+
+    edges_g2 = set(g2.edges())
+    edge_diff = len(mapped_edges_g1.symmetric_difference(edges_g2))
+    unmapped_edges_g1 = g1.number_of_edges() - len(mapped_edges_g1)
+    return node_cost + float(edge_diff + max(0, unmapped_edges_g1))
+
+
 def _fast_dag_edit_distance(
     g1: nx.DiGraph, g2: nx.DiGraph, include_value_distance: bool = True
 ) -> float:
-    """Fast bipartite node-matching and edge-difference approximation for Graph Edit Distance.
+    """Fast Bipartite Graph Edit Distance (Riesen & Bunke BP-GED) approximation for Trajectory DAGs.
 
-    Uses Hungarian matching (linear sum assignment) on cost matrix followed by edge symmetric difference.
+    Uses Hungarian matching (`linear_sum_assignment`) augmented with local incident-edge
+    neighborhood context (predecessor/successor tool-name multisets + relative topological rank)
+    to prevent edge-destroying node permutations when duplicate tool names appear.
     """
     nodes1 = list(g1.nodes(data=True))
     nodes2 = list(g2.nodes(data=True))
@@ -136,50 +175,47 @@ def _fast_dag_edit_distance(
     if n2 == 0:
         return float(n1 + g1.number_of_edges())
 
-    # Build cost matrix of size (n1 + n2) x (n1 + n2) for insertion/deletion/substitution
+    # Precompute incident neighbor tool-name multisets and normalized topological ranks
+    in_nb1 = [Counter(g1.nodes[p].get("tool_name", "") for p in g1.predecessors(nid)) for nid, _ in nodes1]
+    out_nb1 = [Counter(g1.nodes[s].get("tool_name", "") for s in g1.successors(nid)) for nid, _ in nodes1]
+    in_nb2 = [Counter(g2.nodes[p].get("tool_name", "") for p in g2.predecessors(nid)) for nid, _ in nodes2]
+    out_nb2 = [Counter(g2.nodes[s].get("tool_name", "") for s in g2.successors(nid)) for nid, _ in nodes2]
+
     max_dim = max(n1, n2)
-    cost_matrix = np.zeros((max_dim, max_dim), dtype=float)
+    node_cost_matrix = np.zeros((max_dim, max_dim), dtype=float)
+    bp_cost_matrix = np.zeros((max_dim, max_dim), dtype=float)
 
     for i in range(max_dim):
         for j in range(max_dim):
             if i < n1 and j < n2:
-                cost_matrix[i, j] = _node_subst_cost(
+                base_c = _node_subst_cost(
                     nodes1[i][1], nodes2[j][1], include_value_distance=include_value_distance
                 )
+                node_cost_matrix[i, j] = base_c
+                # BP-GED local edge-context penalty + subtle positional tie-breaker for repeated tools
+                edge_ctx = 0.5 * (
+                    _multiset_symmetric_diff(in_nb1[i], in_nb2[j])
+                    + _multiset_symmetric_diff(out_nb1[i], out_nb2[j])
+                )
+                pos_tie = 0.25 * abs((i / max(1, n1 - 1)) - (j / max(1, n2 - 1)))
+                bp_cost_matrix[i, j] = base_c + edge_ctx + pos_tie
             elif i < n1 and j >= n2:
-                # Deletion cost from g1
-                cost_matrix[i, j] = 1.0
+                node_cost_matrix[i, j] = 1.0
+                bp_cost_matrix[i, j] = 1.0 + 0.5 * (g1.in_degree(nodes1[i][0]) + g1.out_degree(nodes1[i][0]))
             elif i >= n1 and j < n2:
-                # Insertion cost to g2
-                cost_matrix[i, j] = 1.0
+                node_cost_matrix[i, j] = 1.0
+                bp_cost_matrix[i, j] = 1.0 + 0.5 * (g2.in_degree(nodes2[j][0]) + g2.out_degree(nodes2[j][0]))
             else:
-                cost_matrix[i, j] = 0.0
+                node_cost_matrix[i, j] = 0.0
+                bp_cost_matrix[i, j] = 0.0
 
-    row_ind, col_ind = linear_sum_assignment(cost_matrix)
-    node_cost = float(cost_matrix[row_ind, col_ind].sum())
+    r_bp, c_bp = linear_sum_assignment(bp_cost_matrix)
+    ged_bp = _induced_ged_from_assignment(g1, g2, nodes1, nodes2, node_cost_matrix, r_bp, c_bp)
 
-    # Edge mismatch penalty
-    # Map matched nodes
-    node_map: Dict[Any, Any] = {}
-    for r, c in zip(row_ind, col_ind):
-        if r < n1 and c < n2:
-            node_map[nodes1[r][0]] = nodes2[c][0]
+    r_node, c_node = linear_sum_assignment(node_cost_matrix)
+    ged_node = _induced_ged_from_assignment(g1, g2, nodes1, nodes2, node_cost_matrix, r_node, c_node)
 
-    # Compare edges under mapping
-    mapped_edges_g1 = set()
-    for u, v in g1.edges():
-        u_mapped = node_map.get(u)
-        v_mapped = node_map.get(v)
-        if u_mapped is not None and v_mapped is not None:
-            mapped_edges_g1.add((u_mapped, v_mapped))
-
-    edges_g2 = set(g2.edges())
-    edge_diff = len(mapped_edges_g1.symmetric_difference(edges_g2))
-    # Add unmapped edges from g1
-    unmapped_edges_g1 = g1.number_of_edges() - len(mapped_edges_g1)
-    total_edge_cost = float(edge_diff + max(0, unmapped_edges_g1))
-
-    return node_cost + total_edge_cost
+    return min(ged_bp, ged_node)
 
 
 def compute_dag_edit_distance(

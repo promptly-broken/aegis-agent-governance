@@ -12,6 +12,7 @@ import socket
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -59,6 +60,22 @@ class _IPv4PreferredHTTPSConnection(http.client.HTTPSConnection):
 class _IPv4PreferredHTTPSHandler(urllib.request.HTTPSHandler):
     def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         return self.do_open(_IPv4PreferredHTTPSConnection, req, context=self._context)
+
+
+def _open_url(req: urllib.request.Request, timeout: float) -> Any:
+    """Open an HTTP/HTTPS request safely: bypass proxies for loopback and prefer IPv4 for HTTPS."""
+    is_monkeypatched = getattr(urllib.request.urlopen, "__module__", "") != "urllib.request"
+    if is_monkeypatched:
+        return urllib.request.urlopen(req, timeout=timeout)
+    parsed = urllib.parse.urlparse(req.full_url)
+    host = (parsed.hostname or "").lower()
+    if host in ("127.0.0.1", "localhost", "::1"):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        return opener.open(req, timeout=timeout)
+    if parsed.scheme.lower() == "https":
+        opener = urllib.request.build_opener(_IPv4PreferredHTTPSHandler())
+        return opener.open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -346,7 +363,7 @@ class TaskDispatcher:
         )
 
         try:
-            with urllib.request.urlopen(req, timeout=self.request_timeout_seconds) as resp:
+            with _open_url(req, timeout=self.request_timeout_seconds) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 content = data.get("response", "")
                 p_tokens = data.get("prompt_eval_count", max(1, len(prompt.split())))
@@ -543,13 +560,7 @@ class TaskDispatcher:
                     headers=headers,
                     method="POST",
                 )
-                is_monkeypatched = getattr(urllib.request.urlopen, "__module__", "") != "urllib.request"
-                if is_monkeypatched or not url.lower().startswith("https://"):
-                    cm = urllib.request.urlopen(req, timeout=self.cloud_timeout_seconds)
-                else:
-                    opener = urllib.request.build_opener(_IPv4PreferredHTTPSHandler())
-                    cm = opener.open(req, timeout=self.cloud_timeout_seconds)
-                with cm as resp:
+                with _open_url(req, timeout=self.cloud_timeout_seconds) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
 
                 cached_tokens = 0

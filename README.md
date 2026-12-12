@@ -176,7 +176,7 @@ uv run python examples/live_governed_agent.py
 ### Running the Test Suite
 
 ```bash
-# Run all 94 comprehensive unit, wire-contract, and live verification tests
+# Run all 98 comprehensive unit, wire-contract, adapter, and live verification tests
 uv run pytest -v
 
 # Run with test coverage

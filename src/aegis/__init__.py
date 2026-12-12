@@ -11,6 +11,18 @@ from aegis.core.models import (
     TrajectoryDAG,
 )
 from aegis.core.pricing import ModelPricing, PricingRegistry
+from aegis.eval_engine.adapters import BFCLAdapter, TauBenchAdapter
+from aegis.eval_engine.baselines import (
+    BaselineComparisonReport,
+    compare_tdi_vs_baselines,
+    compute_pass_at_k,
+    compute_pass_hat_k,
+)
+from aegis.eval_engine.ged_benchmark import (
+    GEDBenchmarkReport,
+    benchmark_ged_approximation,
+    sweep_tdi_thresholds,
+)
 from aegis.eval_engine.sprt import (
     SPRTDecision,
     SPRTResult,
@@ -38,6 +50,15 @@ __all__ = [
     "PricingRegistry",
     "compute_tdi",
     "TDIResult",
+    "TauBenchAdapter",
+    "BFCLAdapter",
+    "BaselineComparisonReport",
+    "compare_tdi_vs_baselines",
+    "compute_pass_at_k",
+    "compute_pass_hat_k",
+    "GEDBenchmarkReport",
+    "benchmark_ged_approximation",
+    "sweep_tdi_thresholds",
     "SequentialProbabilityRatioTest",
     "SPRTDecision",
     "SPRTResult",

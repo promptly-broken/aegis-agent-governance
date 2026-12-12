@@ -33,10 +33,14 @@ RESULTS_DIR = REPO_ROOT / "benchmarks" / "results"
 def _load_dotenv_files() -> None:
     """Load KEY=VALUE pairs from ~/.env and ./.env into os.environ if not already set."""
     for env_path in (Path.home() / ".env", Path.cwd() / ".env"):
-        if not env_path.is_file():
+        try:
+            if not env_path.is_file():
+                continue
+            raw_text = env_path.read_text(encoding="utf-8")
+        except OSError:
             continue
         try:
-            for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            for raw_line in raw_text.splitlines():
                 line = raw_line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
