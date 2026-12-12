@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Aegis: Agentic Statistical Evaluation, Protocol Profiling, and FinOps Governance Control Plane"
+message: "If you use Aegis, its Trajectory Determinism Index (TDI), SPRT CI/CD gate, or FinOps/MCP profiling modules in your work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Bhattacharjee"
+    given-names: "Sandip"
+repository-code: "https://github.com/promptly-broken/aegis-agent-governance"
+url: "https://github.com/promptly-broken/aegis-agent-governance"
+license: "Apache-2.0"
+version: "0.1.0"
+date-released: "2026-11-14"
+keywords:
+  - agentic-ai
+  - trajectory-determinism
+  - graph-edit-distance
+  - sprt
+  - finops
+  - model-context-protocol
+  - llm-evaluation
+  - ci-cd
+  - apple-silicon

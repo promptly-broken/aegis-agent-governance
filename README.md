@@ -26,9 +26,10 @@ Repository: `https://github.com/promptly-broken/aegis-agent-governance`
    - Comprehensive pricing registry supporting frontier cloud APIs and local Apple Silicon (MLX / Ollama) amortized hardware & electricity TCO.
 
 2. **`aegis.eval_engine` — Statistical Trajectory Evaluation Beyond LLM-as-a-Judge**
-   - **Trajectory Determinism Index (TDI):** Quantifies structural and schema stability of agent tool-call DAGs across $K$ Monte Carlo rollouts:
+   - **Trajectory Determinism Index (TDI):** Quantifies structural, schema-key, and semantic argument stability of agent tool-call DAGs across $K$ Monte Carlo rollouts using neighborhood-aware Bipartite Graph Edit Distance (Riesen & Bunke BP-GED):
      $$TDI = 1 - \frac{1}{\binom{K}{2}} \sum_{i < j} \frac{d_{\text{edit}}(\tau_i, \tau_j)}{\max(|\tau_i|, |\tau_j|)}$$
    - **Sequential Probability Ratio Testing (SPRT):** Implements Wald's SPRT to terminate CI/CD evaluation loops early with statistical power guarantees ($\alpha=0.05, \beta=0.10$).
+   - **Benchmark Adapters & Literature Baselines:** Native `TauBenchAdapter` ($\tau$-bench Retail/Airline) and `BFCLAdapter` (BFCL v3 multi-turn AST parser), plus unbiased `Pass@k`, $\tau$-bench `pass^k`, Exact Sequence Match, Levenshtein tool similarity, and Exact vs. Fast GED fidelity & threshold-sweep benchmarks (`benchmark_ged_approximation`, `sweep_tdi_thresholds`).
 
 3. **`aegis.finops` — Unit Economics, ECRT & Hybrid Arbitrage**
    - **Effective Cost per Resolved Trajectory (ECRT):** Computes true business unit economics factoring in empirical task resolution probability:
@@ -54,10 +55,11 @@ Repository: `https://github.com/promptly-broken/aegis-agent-governance`
 
 ```text
 aegis-agent-governance/
-├── .github/
-│   └── workflows/
-│       └── agent-governance-gate.yml         # GitHub Actions governance gate
+├── ci/
+│   └── agent-governance-gate.yml             # CI/CD governance gate workflow
 ├── docs/
+│   ├── architecture_diagram.svg              # System architecture vector diagram
+│   ├── architecture_diagram.html             # Interactive HTML architecture diagram
 │   └── rfcs/
 │       ├── 001-tdi-vs-pass-at-k.md           # Deep dive: TDI vs Pass@k
 │       ├── 002-stateful-vs-stateless-mcp-tco.md # MCP architecture analysis
@@ -65,34 +67,40 @@ aegis-agent-governance/
 ├── src/
 │   └── aegis/
 │       ├── __init__.py                       # Package exports and versioning
+│       ├── cli.py                            # Aegis Control Plane CLI
 │       ├── core/
-│       │   ├── __init__.py
 │       │   ├── models.py                     # Pydantic v2 Trace, Span, ToolNode, TrajectoryDAG
-│       │   └── pricing.py                    # Token cost registry (Cloud APIs + Apple Silicon TCO)
+│       │   ├── pricing.py                    # Token cost registry (Cloud APIs + Apple Silicon TCO)
+│       │   └── tracer.py                     # Async-safe contextvars runtime trajectory tracer
 │       ├── eval_engine/
-│       │   ├── __init__.py
-│       │   ├── tdi.py                        # Trajectory Determinism Index
-│       │   └── sprt.py                       # Wald's SPRT early-stopping
+│       │   ├── tdi.py                        # Trajectory Determinism Index (BP-GED + value distance)
+│       │   ├── sprt.py                       # Wald's SPRT early-stopping
+│       │   ├── adapters.py                   # tau-bench & BFCL multi-turn TrajectoryDAG adapters
+│       │   ├── baselines.py                  # Pass@k, pass^k, exact-match & Levenshtein baselines
+│       │   └── ged_benchmark.py              # Exact vs. Fast GED fidelity & threshold sweep hooks
 │       ├── finops/
-│       │   ├── __init__.py
 │       │   ├── ecrt.py                       # Effective Cost per Resolved Trajectory
-│       │   ├── circuit_breaker.py            # Cycle detection & SLA budget governor
+│       │   ├── circuit_breaker.py            # Cycle detection & streaming SLA budget governor
 │       │   └── router.py                     # Local MLX/Ollama vs Frontier Cloud arbitrage
 │       ├── mcp_profiler/
-│       │   ├── __init__.py
-│       │   └── amplification.py              # Stateless vs Stateful MCP TAF auditor
+│       │   ├── amplification.py              # Stateless vs Stateful MCP TAF auditor
+│       │   └── state_store.py                # Memory & Redis SHA-256 pointer state stores
+│       ├── integrations/
+│       │   └── middleware.py                 # LangGraph, OpenAI Agents SDK, MCP Proxy, @governed_tool
+│       ├── exporters/
+│       │   ├── otlp.py                       # OpenTelemetry (OTLP/JSON) exporter
+│       │   ├── jsonl.py                      # Append-only JSONL compliance audit exporter
+│       │   └── html_dashboard.py             # Self-contained interactive HTML dashboard
 │       └── pytest_plugin/
-│           ├── __init__.py
 │           └── decorator.py                  # @assert_agent_governance decorator
 ├── benchmarks/
-│   ├── scenarios/
-│   │   └── marketplace_dispute_resolution.py # Multi-agent commerce dispute benchmark
+│   ├── scenarios/                            # Dispute resolution, runaway loop & hybrid SQL scenarios
+│   ├── results/                              # Live Apple Silicon & Frontier Cloud reports/dashboards
+│   ├── benchmark_ged_fidelity.py             # Exact vs. Fast BP-GED fidelity & speedup benchmark
+│   ├── run_live_hardware_benchmark.py        # Live Apple Silicon Ollama benchmark suite
 │   └── generate_executive_report.py          # Markdown telemetry reporting
-├── tests/
-│   ├── test_tdi.py                           # TDI unit and property tests
-│   ├── test_ecrt.py                          # ECRT calculation & edge-case tests
-│   ├── test_sprt.py                          # SPRT hypothesis testing & ASN tests
-│   └── test_circuit_breaker.py               # Cycle detection & breaker tests
+├── tests/                                    # 98 unit, wire-contract, adapter & live tests
+├── CITATION.cff                              # Citation File Format metadata
 ├── pyproject.toml                            # Modern pyproject.toml with uv/hatchling
 └── README.md                                 # Architecture, quickstart, and telemetry guide
 ```
@@ -125,18 +133,21 @@ uv run aegis report
 # 2. Generate the Interactive HTML Governance & FinOps Dashboard
 uv run aegis dashboard -o aegis_dashboard.html
 
-# 2. Audit Model Context Protocol (MCP) Token Amplification Factor (TAF)
+# 3. Audit Model Context Protocol (MCP) Token Amplification Factor (TAF)
 uv run aegis profile-mcp --turns 5 --payload-bytes 1024
 
-# 3. Interactively score task entropy and route prompt to optimal tier (Apple Silicon vs Cloud)
+# 4. Interactively score task entropy and route prompt to optimal tier (Apple Silicon vs Cloud)
 uv run aegis route "Extract customer ID and order number from JSON schema"
 
-# 4. Enforce CI/CD governance gate on a recorded trajectory file
+# 5. Enforce CI/CD governance gate on a recorded trajectory file
 uv run aegis eval -f path/to/trajectory.json --min-tdi 0.85 --max-ecrt 0.05 --strict
 
-# 5. Export trajectories to OpenTelemetry (OTLP/JSON) or JSONL audit trails
+# 6. Export trajectories to OpenTelemetry (OTLP/JSON) or JSONL audit trails
 uv run aegis export -f path/to/trajectory.json --format otlp -o traces_otlp.json
 uv run aegis export -f path/to/trajectory.json --format jsonl -o audit_log.jsonl
+
+# 7. Run Exact vs. Fast BP-GED Fidelity & Speedup Benchmark
+uv run python benchmarks/benchmark_ged_fidelity.py
 ```
 
 ### Runtime Telemetry & Circuit Breaker Usage
@@ -181,6 +192,23 @@ uv run pytest -v
 
 # Run with test coverage
 uv run pytest --cov=aegis
+```
+
+---
+
+## Citation
+
+If you use **Aegis (`aegis-agent-governance`)**, its Trajectory Determinism Index (TDI), SPRT governance gate, or FinOps/MCP profiling tools in your research or production engineering benchmarks, please cite this repository (also available via GitHub's **"Cite this repository"** button from [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@software{bhattacharjee2026aegis,
+  author       = {Bhattacharjee, Sandip},
+  title        = {{Aegis: Agentic Statistical Evaluation, Protocol Profiling, and FinOps Governance Control Plane}},
+  year         = {2026},
+  version      = {0.1.0},
+  url          = {https://github.com/promptly-broken/aegis-agent-governance},
+  license      = {Apache-2.0}
+}
 ```
 
 ---
