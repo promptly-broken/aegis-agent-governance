@@ -25,7 +25,8 @@ def _get_available_ollama_models() -> List[str]:
     """Return list of locally installed Ollama models if daemon is reachable, else []."""
     try:
         req = urllib.request.Request(f"{OLLAMA_HOST}/api/tags", method="GET")
-        with urllib.request.urlopen(req, timeout=0.5) as resp:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=1.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
     except Exception:

@@ -28,7 +28,7 @@ Repository: `https://github.com/promptly-broken/aegis-agent-governance`
 2. **`aegis.eval_engine` — Statistical Trajectory Evaluation Beyond LLM-as-a-Judge**
    - **Trajectory Determinism Index (TDI):** Quantifies structural, schema-key, and semantic argument stability of agent tool-call DAGs across $K$ Monte Carlo rollouts using neighborhood-aware Bipartite Graph Edit Distance (Riesen & Bunke BP-GED):
      $$TDI = 1 - \frac{1}{\binom{K}{2}} \sum_{i < j} \frac{d_{\text{edit}}(\tau_i, \tau_j)}{\max(|\tau_i|, |\tau_j|)}$$
-   - **Sequential Probability Ratio Testing (SPRT):** Implements Wald's SPRT to terminate CI/CD evaluation loops early with statistical power guarantees ($\alpha=0.05, \beta=0.10$).
+   - **Sequential Probability Ratio Testing (SPRT & Stratified SPRT):** Implements Wald's SPRT (`SequentialProbabilityRatioTest`) plus `StratifiedSPRT` (Bonferroni per-stratum gating & shuffled-order pooled streaming) to terminate CI/CD evaluation loops early with verified statistical power guarantees ($\alpha=0.05, \beta=0.10$) even across heterogeneous task suites.
    - **Benchmark Adapters & Literature Baselines:** Native `TauBenchAdapter` ($\tau$-bench Retail/Airline) and `BFCLAdapter` (BFCL v3 multi-turn AST parser), plus unbiased `Pass@k`, $\tau$-bench `pass^k`, Exact Sequence Match, Levenshtein tool similarity, and Exact vs. Fast GED fidelity & threshold-sweep benchmarks (`benchmark_ged_approximation`, `sweep_tdi_thresholds`).
 
 3. **`aegis.finops` — Unit Economics, ECRT & Hybrid Arbitrage**
@@ -73,8 +73,9 @@ aegis-agent-governance/
 │       │   ├── pricing.py                    # Token cost registry (Cloud APIs + Apple Silicon TCO)
 │       │   └── tracer.py                     # Async-safe contextvars runtime trajectory tracer
 │       ├── eval_engine/
-│       │   ├── tdi.py                        # Trajectory Determinism Index (BP-GED + value distance)
-│       │   ├── sprt.py                       # Wald's SPRT early-stopping
+│       │   ├── tdi.py                        # Trajectory Determinism Index (BP-GED + value distance + diff)
+│       │   ├── sprt.py                       # Wald's SPRT & StratifiedSPRT (Bonferroni + shuffled streaming)
+│       │   ├── sprt_benchmark.py             # Monte Carlo SPRT calibration & heterogeneous order-bias suite
 │       │   ├── adapters.py                   # tau-bench & BFCL multi-turn TrajectoryDAG adapters
 │       │   ├── baselines.py                  # Pass@k, pass^k, exact-match & Levenshtein baselines
 │       │   └── ged_benchmark.py              # Exact vs. Fast GED fidelity & threshold sweep hooks
@@ -97,9 +98,10 @@ aegis-agent-governance/
 │   ├── scenarios/                            # Dispute resolution, runaway loop & hybrid SQL scenarios
 │   ├── results/                              # Live Apple Silicon & Frontier Cloud reports/dashboards
 │   ├── benchmark_ged_fidelity.py             # Exact vs. Fast BP-GED fidelity & speedup benchmark
+│   ├── benchmark_sprt_calibration.py         # Monte Carlo SPRT error calibration & order-bias benchmark
 │   ├── run_live_hardware_benchmark.py        # Live Apple Silicon Ollama benchmark suite
 │   └── generate_executive_report.py          # Markdown telemetry reporting
-├── tests/                                    # 99 unit, wire-contract, adapter & live tests
+├── tests/                                    # 102 unit, wire-contract, adapter & live tests
 ├── CITATION.cff                              # Citation File Format metadata
 ├── pyproject.toml                            # Modern pyproject.toml with uv/hatchling
 └── README.md                                 # Architecture, quickstart, and telemetry guide
@@ -148,6 +150,9 @@ uv run aegis export -f path/to/trajectory.json --format jsonl -o audit_log.jsonl
 
 # 7. Run Exact vs. Fast BP-GED Fidelity & Speedup Benchmark
 uv run python benchmarks/benchmark_ged_fidelity.py
+
+# 8. Run Monte Carlo SPRT Error Calibration & Heterogeneous Order-Bias Benchmark
+uv run python benchmarks/benchmark_sprt_calibration.py
 ```
 
 ### Runtime Telemetry & Circuit Breaker Usage
@@ -187,7 +192,7 @@ uv run python examples/live_governed_agent.py
 ### Running the Test Suite
 
 ```bash
-# Run all 99 comprehensive unit, wire-contract, adapter, and live verification tests
+# Run all 102 comprehensive unit, wire-contract, adapter, and live verification tests
 uv run pytest -v
 
 # Run with test coverage

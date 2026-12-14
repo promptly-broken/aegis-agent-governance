@@ -27,6 +27,14 @@ from aegis.eval_engine.sprt import (
     SPRTDecision,
     SPRTResult,
     SequentialProbabilityRatioTest,
+    StratifiedSPRT,
+    StratifiedSPRTResult,
+)
+from aegis.eval_engine.sprt_benchmark import (
+    OrderBiasBenchmarkReport,
+    SPRTCalibrationReport,
+    benchmark_heterogeneous_order_bias,
+    benchmark_sprt_calibration,
 )
 from aegis.eval_engine.tdi import TDIResult, compute_tdi, diff_trajectories
 from aegis.exporters import HTMLDashboardExporter, JSONLAuditExporter, OTLPTraceExporter
@@ -63,6 +71,12 @@ __all__ = [
     "SequentialProbabilityRatioTest",
     "SPRTDecision",
     "SPRTResult",
+    "StratifiedSPRT",
+    "StratifiedSPRTResult",
+    "SPRTCalibrationReport",
+    "OrderBiasBenchmarkReport",
+    "benchmark_sprt_calibration",
+    "benchmark_heterogeneous_order_bias",
     "compute_ecrt",
     "ECRTResult",
     "OTLPTraceExporter",
