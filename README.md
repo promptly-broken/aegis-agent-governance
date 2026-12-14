@@ -99,7 +99,7 @@ aegis-agent-governance/
 │   ├── benchmark_ged_fidelity.py             # Exact vs. Fast BP-GED fidelity & speedup benchmark
 │   ├── run_live_hardware_benchmark.py        # Live Apple Silicon Ollama benchmark suite
 │   └── generate_executive_report.py          # Markdown telemetry reporting
-├── tests/                                    # 98 unit, wire-contract, adapter & live tests
+├── tests/                                    # 99 unit, wire-contract, adapter & live tests
 ├── CITATION.cff                              # Citation File Format metadata
 ├── pyproject.toml                            # Modern pyproject.toml with uv/hatchling
 └── README.md                                 # Architecture, quickstart, and telemetry guide
@@ -187,7 +187,7 @@ uv run python examples/live_governed_agent.py
 ### Running the Test Suite
 
 ```bash
-# Run all 98 comprehensive unit, wire-contract, adapter, and live verification tests
+# Run all 99 comprehensive unit, wire-contract, adapter, and live verification tests
 uv run pytest -v
 
 # Run with test coverage

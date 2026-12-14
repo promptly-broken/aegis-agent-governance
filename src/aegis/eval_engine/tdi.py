@@ -343,3 +343,165 @@ def compute_tdi(
         num_trajectories=k,
         is_deterministic=tdi_score >= threshold,
     )
+
+
+def diff_trajectories(
+    ref_dag: TrajectoryDAG,
+    cand_dag: TrajectoryDAG,
+    include_value_distance: bool = True,
+) -> Dict[str, Any]:
+    """Compute a structured node- and edge-level visual diff between two TrajectoryDAGs.
+
+    Uses the exact same BP-GED bipartite alignment as `_fast_dag_edit_distance`, classifying
+    every node in both graphs as `identical`, `value_drift`, `schema_drift`, `swapped`,
+    `missing` (reference only), or `extra` (candidate only), plus matched vs. drifted edges.
+    """
+    g1 = ref_dag.to_networkx()
+    g2 = cand_dag.to_networkx()
+    nodes1 = list(g1.nodes(data=True))
+    nodes2 = list(g2.nodes(data=True))
+    n1, n2 = len(nodes1), len(nodes2)
+
+    max_size = max(
+        g1.number_of_nodes() + g1.number_of_edges(),
+        g2.number_of_nodes() + g2.number_of_edges(),
+        1,
+    )
+
+    if n1 == 0 and n2 == 0:
+        return {
+            "ref_id": ref_dag.trajectory_id,
+            "cand_id": cand_dag.trajectory_id,
+            "raw_edit_distance": 0.0,
+            "normalized_distance": 0.0,
+            "pairwise_tdi": 1.0,
+            "ref_nodes": [],
+            "cand_nodes": [],
+            "ref_edges": [],
+            "cand_edges": [],
+            "summary": {"identical": 0, "value_drift": 0, "schema_drift": 0, "swapped": 0, "missing": 0, "extra": 0},
+        }
+
+    # Build BP-GED & pure-node assignment matrices and pick the tighter valid bijection
+    in_nb1 = [Counter(g1.nodes[p].get("tool_name", "") for p in g1.predecessors(nid)) for nid, _ in nodes1]
+    out_nb1 = [Counter(g1.nodes[s].get("tool_name", "") for s in g1.successors(nid)) for nid, _ in nodes1]
+    in_nb2 = [Counter(g2.nodes[p].get("tool_name", "") for p in g2.predecessors(nid)) for nid, _ in nodes2]
+    out_nb2 = [Counter(g2.nodes[s].get("tool_name", "") for s in g2.successors(nid)) for nid, _ in nodes2]
+
+    max_dim = max(n1, n2)
+    node_cost_matrix = np.zeros((max_dim, max_dim), dtype=float)
+    bp_cost_matrix = np.zeros((max_dim, max_dim), dtype=float)
+
+    for i in range(max_dim):
+        for j in range(max_dim):
+            if i < n1 and j < n2:
+                base_c = _node_subst_cost(
+                    nodes1[i][1], nodes2[j][1], include_value_distance=include_value_distance
+                )
+                node_cost_matrix[i, j] = base_c
+                edge_ctx = 0.5 * (
+                    _multiset_symmetric_diff(in_nb1[i], in_nb2[j])
+                    + _multiset_symmetric_diff(out_nb1[i], out_nb2[j])
+                )
+                pos_tie = 0.25 * abs((i / max(1, n1 - 1)) - (j / max(1, n2 - 1)))
+                bp_cost_matrix[i, j] = base_c + edge_ctx + pos_tie
+            elif i < n1 and j >= n2:
+                node_cost_matrix[i, j] = 1.0
+                bp_cost_matrix[i, j] = 1.0 + 0.5 * (g1.in_degree(nodes1[i][0]) + g1.out_degree(nodes1[i][0]))
+            elif i >= n1 and j < n2:
+                node_cost_matrix[i, j] = 1.0
+                bp_cost_matrix[i, j] = 1.0 + 0.5 * (g2.in_degree(nodes2[j][0]) + g2.out_degree(nodes2[j][0]))
+
+    r_bp, c_bp = linear_sum_assignment(bp_cost_matrix)
+    ged_bp = _induced_ged_from_assignment(g1, g2, nodes1, nodes2, node_cost_matrix, r_bp, c_bp)
+    r_node, c_node = linear_sum_assignment(node_cost_matrix)
+    ged_node = _induced_ged_from_assignment(g1, g2, nodes1, nodes2, node_cost_matrix, r_node, c_node)
+
+    if ged_bp <= ged_node:
+        row_ind, col_ind, raw_ged = r_bp, c_bp, ged_bp
+    else:
+        row_ind, col_ind, raw_ged = r_node, c_node, ged_node
+
+    ref_to_cand: Dict[str, str] = {}
+    cand_to_ref: Dict[str, str] = {}
+    ref_status: Dict[str, Tuple[str, float, Optional[str]]] = {}
+    cand_status: Dict[str, Tuple[str, float, Optional[str]]] = {}
+
+    counts = {"identical": 0, "value_drift": 0, "schema_drift": 0, "swapped": 0, "missing": 0, "extra": 0}
+
+    for r, c in zip(row_ind, col_ind):
+        if r < n1 and c < n2:
+            nid1, attr1 = nodes1[r]
+            nid2, attr2 = nodes2[c]
+            cost = float(node_cost_matrix[r, c])
+            ref_to_cand[nid1] = nid2
+            cand_to_ref[nid2] = nid1
+            if attr1.get("tool_name") != attr2.get("tool_name"):
+                status = "swapped"
+            elif cost == 0.0:
+                status = "identical"
+            else:
+                k1 = set(attr1.get("schema_keys") or (attr1.get("arguments") or {}).keys())
+                k2 = set(attr2.get("schema_keys") or (attr2.get("arguments") or {}).keys())
+                status = "value_drift" if k1 == k2 else "schema_drift"
+            counts[status] += 1
+            ref_status[nid1] = (status, round(cost, 4), nid2)
+            cand_status[nid2] = (status, round(cost, 4), nid1)
+        elif r < n1 and c >= n2:
+            nid1 = nodes1[r][0]
+            counts["missing"] += 1
+            ref_status[nid1] = ("missing", 1.0, None)
+        elif r >= n1 and c < n2:
+            nid2 = nodes2[c][0]
+            counts["extra"] += 1
+            cand_status[nid2] = ("extra", 1.0, None)
+
+    def _serialize_nodes(dag: TrajectoryDAG, status_map: Dict[str, Tuple[str, float, Optional[str]]]) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for nid, node in dag.tool_nodes.items():
+            st, cost, peer = status_map.get(nid, ("identical", 0.0, None))
+            out.append(
+                {
+                    "node_id": nid,
+                    "tool_name": node.tool_name,
+                    "schema_keys": list(node.schema_keys),
+                    "arguments": node.arguments,
+                    "status": st,
+                    "subst_cost": cost,
+                    "matched_peer": peer,
+                    "duration_ms": node.duration_ms,
+                }
+            )
+        return out
+
+    edges_g2 = set(g2.edges())
+    ref_edges_out: List[Dict[str, Any]] = []
+    matched_cand_edges = set()
+    for u, v in ref_dag.edges:
+        mu, mv = ref_to_cand.get(u), ref_to_cand.get(v)
+        is_preserved = (mu is not None and mv is not None and (mu, mv) in edges_g2)
+        if is_preserved:
+            matched_cand_edges.add((mu, mv))
+        ref_edges_out.append({"from": u, "to": v, "status": "matched" if is_preserved else "missing"})
+
+    cand_edges_out: List[Dict[str, Any]] = []
+    for u, v in cand_dag.edges:
+        cand_edges_out.append(
+            {"from": u, "to": v, "status": "matched" if (u, v) in matched_cand_edges else "extra"}
+        )
+
+    norm_dist = min(1.0, raw_ged / max_size)
+    pairwise_tdi = max(0.0, min(1.0, 1.0 - norm_dist))
+
+    return {
+        "ref_id": ref_dag.trajectory_id,
+        "cand_id": cand_dag.trajectory_id,
+        "raw_edit_distance": round(raw_ged, 4),
+        "normalized_distance": round(norm_dist, 4),
+        "pairwise_tdi": round(pairwise_tdi, 4),
+        "ref_nodes": _serialize_nodes(ref_dag, ref_status),
+        "cand_nodes": _serialize_nodes(cand_dag, cand_status),
+        "ref_edges": ref_edges_out,
+        "cand_edges": cand_edges_out,
+        "summary": counts,
+    }

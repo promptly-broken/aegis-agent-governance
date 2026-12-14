@@ -29,11 +29,13 @@ from aegis.eval_engine.tdi import (
     TDIResult,
     compute_dag_edit_distance,
     compute_tdi,
+    diff_trajectories,
 )
 
 __all__ = [
     "compute_tdi",
     "compute_dag_edit_distance",
+    "diff_trajectories",
     "TDIResult",
     "SequentialProbabilityRatioTest",
     "SPRTDecision",

@@ -28,7 +28,7 @@ from aegis.eval_engine.sprt import (
     SPRTResult,
     SequentialProbabilityRatioTest,
 )
-from aegis.eval_engine.tdi import TDIResult, compute_tdi
+from aegis.eval_engine.tdi import TDIResult, compute_tdi, diff_trajectories
 from aegis.exporters import HTMLDashboardExporter, JSONLAuditExporter, OTLPTraceExporter
 from aegis.finops.ecrt import ECRTResult, compute_ecrt
 from aegis.integrations import (
@@ -49,6 +49,7 @@ __all__ = [
     "TrajectoryDAG",
     "PricingRegistry",
     "compute_tdi",
+    "diff_trajectories",
     "TDIResult",
     "TauBenchAdapter",
     "BFCLAdapter",

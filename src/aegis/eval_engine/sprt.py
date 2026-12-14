@@ -31,6 +31,8 @@ class SPRTResult(BaseModel):
     upper_bound_ln_a: float
     empirical_rate: float = Field(..., ge=0.0, le=1.0)
     passed: Optional[bool] = None
+    llr_history: List[float] = Field(default_factory=list)
+    outcomes_history: List[bool] = Field(default_factory=list)
 
 
 class SequentialProbabilityRatioTest:
@@ -77,6 +79,8 @@ class SequentialProbabilityRatioTest:
         self.successes = 0
         self.failures = 0
         self.current_llr = 0.0
+        self.llr_history: List[float] = []
+        self.outcomes_history: List[bool] = []
 
     def reset(self) -> None:
         """Reset SPRT state for a new test scenario."""
@@ -84,6 +88,8 @@ class SequentialProbabilityRatioTest:
         self.successes = 0
         self.failures = 0
         self.current_llr = 0.0
+        self.llr_history = []
+        self.outcomes_history = []
 
     def step(self, success: bool) -> SPRTResult:
         """Process a single trajectory outcome and return SPRT decision."""
@@ -94,6 +100,8 @@ class SequentialProbabilityRatioTest:
         else:
             self.failures += 1
             self.current_llr += self.delta_f
+        self.llr_history.append(round(self.current_llr, 5))
+        self.outcomes_history.append(bool(success))
 
         empirical_rate = self.successes / self.step_count
 
@@ -126,6 +134,8 @@ class SequentialProbabilityRatioTest:
             upper_bound_ln_a=round(self.ln_a, 5),
             empirical_rate=round(empirical_rate, 4),
             passed=passed,
+            llr_history=list(self.llr_history),
+            outcomes_history=list(self.outcomes_history),
         )
 
     def batch(self, outcomes: List[bool]) -> SPRTResult:

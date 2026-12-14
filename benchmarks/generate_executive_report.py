@@ -69,6 +69,7 @@ def generate_report(output_format: str = "markdown") -> str:
             mcp_report=mcp_report,
             negotiation_benchmark=negotiation_bench,
             hybrid_benchmark=hybrid_bench,
+            comparison_trajectories=divergent_rollouts,
         )
 
     report = f"""# Aegis Executive Governance & FinOps Telemetry Report

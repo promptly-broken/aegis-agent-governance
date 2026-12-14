@@ -150,5 +150,59 @@ def test_html_dashboard_exporter_and_cli(tmp_path: Path):
     cli_html = cli_dash_out.read_text(encoding="utf-8")
     assert "Runaway Negotiation Loop Stress Test" in cli_html
     assert "Hybrid SQL &amp; Schema Pipeline" in cli_html
+    assert "Interactive Trajectory DAG Diff Viewer" in cli_html
+    assert "Wald's SPRT Sequential Boundary Trajectory" in cli_html
+    assert "aegis-diff-data" in cli_html
+    assert "ACCEPT H1 (ln A)" in cli_html
+
+
+def test_diff_trajectories_and_sprt_history_dashboard(tmp_path: Path):
+    from aegis.eval_engine.sprt import SequentialProbabilityRatioTest
+    from aegis.eval_engine.tdi import diff_trajectories
+
+    ref = _build_sample_trajectory("diff_ref")
+
+    # Build a drifted candidate: value drift on node 1 + swapped tool on node 2
+    tracer = AegisTracer(scenario_id="diff_cand")
+    with tracer:
+        n1 = tracer.record_tool_call(
+            tool_name="fetch_order",
+            arguments={"order_id": "ORD-999"},
+            duration_ms=20.0,
+        )
+        tracer.record_tool_call(
+            tool_name="send_apology_coupon",
+            arguments={"coupon": "SORRY20"},
+            duration_ms=15.0,
+            depends_on=[n1.node_id],
+        )
+        tracer.mark_resolved(True)
+    cand = tracer.get_trajectory()
+
+    diff = diff_trajectories(ref, cand, include_value_distance=True)
+    assert diff["pairwise_tdi"] < 0.85
+    assert diff["summary"]["value_drift"] == 1
+    assert diff["summary"]["swapped"] == 1
+    assert len(diff["ref_nodes"]) == 2
+    assert len(diff["cand_nodes"]) == 2
+
+    sprt = SequentialProbabilityRatioTest(p0=0.70, p1=0.90, alpha=0.05, beta=0.10)
+    sprt_res = sprt.batch([True, True, False, True, True, True])
+    assert len(sprt_res.llr_history) == sprt_res.step
+    assert len(sprt_res.outcomes_history) == sprt_res.step
+
+    out_html = tmp_path / "diff_sprt_dashboard.html"
+    HTMLDashboardExporter(title="Diff & SPRT Test").export_to_file(
+        out_html,
+        [ref],
+        comparison_trajectories=[cand],
+        sprt_result=sprt_res,
+    )
+    rendered = out_html.read_text(encoding="utf-8")
+    assert "send_apology_coupon" in rendered
+    assert "value_drift" in rendered
+    assert "swapped" in rendered
+    assert "sprt-svg" in rendered
+    assert "REJECT H0 (ln B)" in rendered
 
 
