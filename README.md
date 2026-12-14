@@ -15,6 +15,7 @@ Repository: `https://github.com/promptly-broken/aegis-agent-governance`
 > - [System Architecture Vector Diagram (`docs/architecture_diagram.svg`)](docs/architecture_diagram.svg) | [Interactive HTML Diagram (`docs/architecture_diagram.html`)](docs/architecture_diagram.html)
 > - [Live Apple M5 Pro (48 GB) Benchmark Report (`benchmarks/results/live_apple_silicon_m5_pro_report.md`)](benchmarks/results/live_apple_silicon_m5_pro_report.md)
 > - [Live Frontier Cloud & Wire-Contract Verification Report (`benchmarks/results/live_frontier_cloud_smoke_report.md`)](benchmarks/results/live_frontier_cloud_smoke_report.md)
+> - [Interactive Governance & DAG Diff HTML Dashboard (`benchmarks/results/interactive_governance_dashboard.html`)](benchmarks/results/interactive_governance_dashboard.html)
 
 ---
 
@@ -46,8 +47,9 @@ Repository: `https://github.com/promptly-broken/aegis-agent-governance`
 6. **`aegis.integrations` — Framework Middleware & Auto-Instrumentation**
    - Drop-in callbacks and interceptors for **LangGraph** (`LangGraphGovernanceCallback`), **OpenAI Agents SDK** (`OpenAIAgentsGovernanceHooks`), **MCP Client Sessions** (`GovernedMCPSessionProxy`), and function tools (`@governed_tool`).
 
-7. **`aegis.exporters` — OpenTelemetry (OTLP/JSON) & JSONL Audit Exporters**
+7. **`aegis.exporters` — OpenTelemetry (OTLP/JSON), JSONL Audit & Interactive HTML Dashboard Exporters**
    - Export governed `TrajectoryDAG` traces, TDI scores, and ECRT metrics to **OpenTelemetry (`OTLPTraceExporter`)** (compatible with Arize Phoenix, Langfuse, and Jaeger) and append-only **JSONL compliance logs (`JSONLAuditExporter`)**.
+   - Render zero-dependency interactive reports via **`HTMLDashboardExporter`** featuring a **Side-by-Side SVG Trajectory DAG Diff Viewer** (aligned via BP-GED `diff_trajectories` with click-to-inspect JSON arguments) and an inline SVG **Wald's SPRT Boundary Trajectory Plot** ($\Lambda_n$ vs. $\ln A / \ln B$).
 
 ---
 
