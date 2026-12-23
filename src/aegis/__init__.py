@@ -1,6 +1,6 @@
 """Aegis: Agentic Statistical Evaluation, Protocol Profiling, and FinOps Governance Control Plane."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from aegis.core.models import (
     MCPStateTransition,

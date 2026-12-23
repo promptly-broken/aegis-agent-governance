@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/promptly-broken/aegis-agent-governance"
 url: "https://github.com/promptly-broken/aegis-agent-governance"
 license: "Apache-2.0"
-version: "0.1.0"
-date-released: "2026-11-14"
+version: "0.2.0"
+date-released: "2026-12-23"
 keywords:
   - agentic-ai
   - trajectory-determinism

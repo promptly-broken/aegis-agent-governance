@@ -43,7 +43,7 @@ class OTLPTraceExporter:
     def __init__(
         self,
         service_name: str = "aegis-agent-governance",
-        service_version: str = "0.1.0",
+        service_version: str = "0.2.0",
         endpoint: str = "http://localhost:4318/v1/traces",
         timeout_seconds: float = 2.0,
     ) -> None:
