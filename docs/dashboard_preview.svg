@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 510" width="920" height="510" role="img" aria-label="Aegis Interactive DAG Diff Viewer and SPRT Boundary Plot Preview">
+  <defs>
+    <linearGradient id="winBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <marker id="arrOk" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L8,4 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrBad" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L8,4 L0,7 Z" fill="#ef4444"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- macOS-style Window Shell -->
+  <rect x="2" y="2" width="916" height="506" rx="16" fill="url(#winBg)" stroke="#334155" stroke-width="2"/>
+  <path d="M2 18 C2 9 9 2 18 2 H902 C911 2 918 9 918 18 V42 H2 Z" fill="#1e293b"/>
+  <line x1="2" y1="42" x2="918" y2="42" stroke="#334155" stroke-width="1"/>
+
+  <!-- Traffic light dots -->
+  <circle cx="24" cy="22" r="5.5" fill="#ef4444"/>
+  <circle cx="44" cy="22" r="5.5" fill="#f59e0b"/>
+  <circle cx="64" cy="22" r="5.5" fill="#10b981"/>
+
+  <text x="460" y="26" class="mono" font-size="12" fill="#94a3b8" text-anchor="middle">
+    aegis dashboard — Interactive DAG Diff Viewer &amp; SPRT Boundary Plot
+  </text>
+
+  <!-- ================= TOP PANEL: Side-by-Side DAG Diff Viewer ================= -->
+  <rect x="22" y="58" width="876" height="236" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+
+  <text x="38" y="82" class="sans" font-size="13.5" font-weight="700" fill="#38bdf8">
+    INTERACTIVE TRAJECTORY DAG DIFF VIEWER (BP-GED ALIGNMENT)
+  </text>
+
+  <!-- Pairwise KPI pills -->
+  <rect x="598" y="66" width="156" height="22" rx="11" fill="rgba(239,68,68,0.2)" stroke="rgba(239,68,68,0.5)"/>
+  <text x="676" y="81" class="mono" font-size="11" font-weight="700" fill="#f87171" text-anchor="middle">Pairwise TDI: 0.5625</text>
+
+  <rect x="764" y="66" width="118" height="22" rx="11" fill="rgba(245,158,11,0.2)" stroke="rgba(245,158,11,0.5)"/>
+  <text x="823" y="81" class="mono" font-size="11" font-weight="700" fill="#fbbf24" text-anchor="middle">BP-GED: 2.18</text>
+
+  <!-- Left Pane: Reference DAG -->
+  <rect x="38" y="96" width="414" height="184" rx="8" fill="#0b1220" stroke="#334155"/>
+  <text x="52" y="114" class="mono" font-size="10.5" font-weight="700" fill="#94a3b8">REFERENCE DAG (CANONICAL ROLLOUT #1)</text>
+
+  <!-- Ref Nodes (horizontal chain for crisp readability) -->
+  <!-- Node 1: Identical -->
+  <rect x="52" y="132" width="118" height="66" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6"/>
+  <text x="62" y="152" class="sans" font-size="12" font-weight="700" fill="#f8fafc">order_lookup</text>
+  <text x="62" y="169" class="mono" font-size="9.5" fill="#94a3b8">order_id, cust_id</text>
+  <text x="62" y="187" class="mono" font-size="9" font-weight="700" fill="#34d399">step_1 · IDENTICAL</text>
+
+  <!-- Edge 1->2 matched -->
+  <line x1="170" y1="165" x2="188" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#arrOk)"/>
+
+  <!-- Node 2: Value Drift -->
+  <rect x="190" y="132" width="118" height="66" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="200" y="152" class="sans" font-size="12" font-weight="700" fill="#f8fafc">policy_check</text>
+  <text x="200" y="169" class="mono" font-size="9.5" fill="#94a3b8">policy_id, tier</text>
+  <text x="200" y="187" class="mono" font-size="9" font-weight="700" fill="#fbbf24">step_2 · VAL DRIFT</text>
+
+  <!-- Edge 2->3 matched -->
+  <line x1="308" y1="165" x2="326" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#arrOk)"/>
+
+  <!-- Node 3: Swapped -->
+  <rect x="328" y="132" width="112" height="66" rx="8" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+  <text x="337" y="152" class="sans" font-size="12" font-weight="700" fill="#f8fafc">issue_refund</text>
+  <text x="337" y="169" class="mono" font-size="9.5" fill="#94a3b8">order_id, amt</text>
+  <text x="337" y="187" class="mono" font-size="9" font-weight="700" fill="#f87171">step_3 · SWAPPED</text>
+
+  <!-- Inspector strip inside left pane -->
+  <rect x="52" y="212" width="388" height="54" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="64" y="232" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">Inspector [step_2: policy_check]</text>
+  <text x="64" y="251" class="mono" font-size="10" fill="#cbd5e1">args: {"policy_id": "POL-402", "tier": "pro"} | cost=0.18</text>
+
+  <!-- Right Pane: Candidate DAG -->
+  <rect x="468" y="96" width="414" height="184" rx="8" fill="#0b1220" stroke="#334155"/>
+  <text x="482" y="114" class="mono" font-size="10.5" font-weight="700" fill="#94a3b8">CANDIDATE DAG (STOCHASTIC T=0.8 DRIFT)</text>
+
+  <!-- Cand Node 1: Identical -->
+  <rect x="482" y="132" width="118" height="66" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6"/>
+  <text x="492" y="152" class="sans" font-size="12" font-weight="700" fill="#f8fafc">order_lookup</text>
+  <text x="492" y="169" class="mono" font-size="9.5" fill="#94a3b8">order_id, cust_id</text>
+  <text x="492" y="187" class="mono" font-size="9" font-weight="700" fill="#34d399">step_1 · IDENTICAL</text>
+
+  <!-- Edge 1->2 matched -->
+  <line x1="600" y1="165" x2="618" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#arrOk)"/>
+
+  <!-- Cand Node 2: Value Drift -->
+  <rect x="620" y="132" width="118" height="66" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="630" y="152" class="sans" font-size="12" font-weight="700" fill="#f8fafc">policy_check</text>
+  <text x="630" y="169" class="mono" font-size="9.5" fill="#94a3b8">policy_id, tier</text>
+  <text x="630" y="187" class="mono" font-size="9" font-weight="700" fill="#fbbf24">step_2 · VAL DRIFT</text>
+
+  <!-- Edge 2->3 dashed red drifted -->
+  <line x1="738" y1="165" x2="756" y2="165" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="4,3" marker-end="url(#arrBad)"/>
+
+  <!-- Cand Node 3: Swapped Tool -->
+  <rect x="758" y="132" width="112" height="66" rx="8" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.6"/>
+  <text x="766" y="152" class="sans" font-size="11.5" font-weight="700" fill="#f8fafc">send_coupon</text>
+  <text x="766" y="169" class="mono" font-size="9.5" fill="#94a3b8">coupon_code</text>
+  <text x="766" y="187" class="mono" font-size="9" font-weight="700" fill="#f87171">step_3 · SWAPPED</text>
+
+  <!-- Legend pills inside right pane -->
+  <rect x="482" y="218" width="84" height="22" rx="11" fill="rgba(16,185,129,0.2)" stroke="rgba(16,185,129,0.45)"/>
+  <text x="524" y="233" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">IDENTICAL</text>
+
+  <rect x="574" y="218" width="96" height="22" rx="11" fill="rgba(245,158,11,0.2)" stroke="rgba(245,158,11,0.45)"/>
+  <text x="622" y="233" class="mono" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">VALUE DRIFT</text>
+
+  <rect x="678" y="218" width="192" height="22" rx="11" fill="rgba(239,68,68,0.2)" stroke="rgba(239,68,68,0.45)"/>
+  <text x="774" y="233" class="mono" font-size="9.5" font-weight="700" fill="#f87171" text-anchor="middle">SWAPPED / MISSING / EXTRA</text>
+
+  <text x="482" y="260" class="mono" font-size="10" fill="#94a3b8">
+    Click any node to inspect arguments, schema keys &amp; BP-GED cost
+  </text>
+
+  <!-- ================= BOTTOM PANEL: Wald's SPRT Boundary Plot ================= -->
+  <rect x="22" y="308" width="876" height="184" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <text x="38" y="332" class="sans" font-size="13.5" font-weight="700" fill="#38bdf8">
+    WALD'S SPRT SEQUENTIAL BOUNDARY TRAJECTORY (EARLY-STOPPING CI GATE)
+  </text>
+  <text x="880" y="332" class="mono" font-size="11" fill="#10b981" font-weight="700" text-anchor="end">
+    ACCEPT_H1 AT ROLLOUT #11 (-89% COMPUTE)
+  </text>
+
+  <!-- Plot Area: x in [86..740], y in [348..466] -->
+  <!-- Green accept zone above y=370 -->
+  <rect x="86" y="348" width="654" height="22" fill="rgba(16,185,129,0.12)"/>
+  <!-- Red reject zone below y=446 -->
+  <rect x="86" y="446" width="654" height="20" fill="rgba(239,68,68,0.12)"/>
+  <rect x="86" y="348" width="654" height="118" rx="4" fill="none" stroke="#334155"/>
+
+  <!-- Horizontal lines -->
+  <line x1="86" y1="370" x2="740" y2="370" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="78" y="374" class="mono" font-size="10.5" fill="#10b981" text-anchor="end">2.89</text>
+  <text x="748" y="374" class="mono" font-size="10.5" font-weight="700" fill="#10b981">ACCEPT H1 (ln A)</text>
+
+  <line x1="86" y1="412" x2="740" y2="412" stroke="#475569" stroke-dasharray="3,4"/>
+  <text x="78" y="416" class="mono" font-size="10.5" fill="#94a3b8" text-anchor="end">0.00</text>
+
+  <line x1="86" y1="446" x2="740" y2="446" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="78" y="450" class="mono" font-size="10.5" fill="#ef4444" text-anchor="end">-2.25</text>
+  <text x="748" y="450" class="mono" font-size="10.5" font-weight="700" fill="#ef4444">REJECT H0 (ln B)</text>
+
+  <!-- SPRT Polyline trajectory across 11 rollouts (with 1 dip at n=7) -->
+  <polyline fill="none" stroke="#38bdf8" stroke-width="2.6"
+            points="86,412 145,405 205,398 264,391 324,385 383,379 443,373 502,394 562,387 621,380 681,373 740,364"/>
+
+  <!-- Data points -->
+  <circle cx="86" cy="412" r="4" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="145" cy="405" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="205" cy="398" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="264" cy="391" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="324" cy="385" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="383" cy="379" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="443" cy="373" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="502" cy="394" r="4.5" fill="#ef4444" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="562" cy="387" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="621" cy="380" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="681" cy="373" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="740" cy="364" r="5" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="740" cy="364" r="9.5" fill="none" stroke="#10b981" stroke-width="2"/>
+
+  <!-- X-axis labels -->
+  <text x="86" y="481" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">n=0</text>
+  <text x="264" y="481" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">n=3</text>
+  <text x="443" y="481" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">n=6</text>
+  <text x="621" y="481" class="mono" font-size="10" fill="#94a3b8" text-anchor="middle">n=9</text>
+  <text x="740" y="481" class="mono" font-size="10" fill="#10b981" font-weight="700" text-anchor="middle">n=11</text>
+</svg>

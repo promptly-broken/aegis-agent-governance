@@ -1,21 +1,49 @@
-# Aegis Agent Governance (`aegis-agent-governance`)
+<div align="center">
+  <img src="docs/aegis_logo.svg" alt="Aegis Agent Governance Shield Emblem" width="112" />
+  <h1>Aegis</h1>
+  <p><em>Pass@k checks the answer. Aegis governs the path.</em></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0" /></a>
+    <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10+-blue.svg" alt="Python 3.10+" /></a>
+    <a href="https://github.com/promptly-broken/aegis-agent-governance/releases"><img src="https://img.shields.io/badge/release-v0.2.0-10b981.svg" alt="Release v0.2.0" /></a>
+    <img src="https://img.shields.io/badge/Architecture-Cloud_%2B_Apple_Silicon_(MLX%2FOllama)-orange.svg" alt="Architecture" />
+    <a href="https://docs.pydantic.dev/"><img src="https://img.shields.io/badge/schema-Pydantic_v2-green.svg" alt="Pydantic v2" /></a>
+  </p>
+  <p>
+    <strong>Aegis</strong> (<code>aegis-agent-governance</code>) is an enterprise-grade <strong>Agentic Statistical Evaluation, Protocol Profiling, and FinOps Governance Control Plane</strong> built for frontier cloud APIs (OpenAI, Anthropic, Gemini) and local Apple Silicon (MLX / Ollama) execution.
+  </p>
+</div>
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Architecture](https://img.shields.io/badge/Architecture-Cloud_%2B_Apple_Silicon_(MLX%2FOllama)-orange.svg)]()
-[![Code Style: Pydantic v2](https://img.shields.io/badge/schema-Pydantic_v2-green.svg)](https://docs.pydantic.dev/)
+---
 
-**Aegis** is an enterprise-grade **Agentic Statistical Evaluation, Protocol Profiling, and FinOps Governance Control Plane** optimized for both frontier cloud APIs (OpenAI, Anthropic, Gemini) and local Apple Silicon (MLX / Ollama) execution.
+## The Numbers
 
-Repository: `https://github.com/promptly-broken/aegis-agent-governance`
+<p align="center">
+  <img src="docs/benchmarks_card.svg" alt="Aegis Verified Benchmark Numbers" width="100%" />
+</p>
 
-![Aegis Agent Governance System Architecture](docs/architecture_diagram.svg)
-
-> **Architecture & Empirical Benchmark Assets:**
-> - [System Architecture Vector Diagram (`docs/architecture_diagram.svg`)](docs/architecture_diagram.svg) | [Interactive HTML Diagram (`docs/architecture_diagram.html`)](docs/architecture_diagram.html)
+> **Empirical Reports & Reproducible Artifacts:**
 > - [Live Apple M5 Pro (48 GB) Benchmark Report (`benchmarks/results/live_apple_silicon_m5_pro_report.md`)](benchmarks/results/live_apple_silicon_m5_pro_report.md)
 > - [Live Frontier Cloud & Wire-Contract Verification Report (`benchmarks/results/live_frontier_cloud_smoke_report.md`)](benchmarks/results/live_frontier_cloud_smoke_report.md)
 > - [Interactive Governance & DAG Diff HTML Dashboard (`benchmarks/results/interactive_governance_dashboard.html`)](benchmarks/results/interactive_governance_dashboard.html)
+
+---
+
+## Interactive Governance & DAG Diff Dashboard
+
+Inspect side-by-side BP-GED trajectory alignments (identical nodes, argument drift, swapped tools, missing/extra steps) alongside Wald's SPRT sequential boundary trajectories in a zero-dependency HTML report generated via `uv run aegis dashboard -o aegis_dashboard.html`.
+
+<p align="center">
+  <img src="docs/dashboard_preview.svg" alt="Aegis Interactive DAG Diff Viewer and SPRT Boundary Plot" width="100%" />
+</p>
+
+---
+
+## System Architecture
+
+![Aegis Agent Governance System Architecture](docs/architecture_diagram.svg)
+
+> [System Architecture Vector Diagram (`docs/architecture_diagram.svg`)](docs/architecture_diagram.svg) | [Interactive HTML Diagram (`docs/architecture_diagram.html`)](docs/architecture_diagram.html)
 
 ---
 
@@ -60,6 +88,9 @@ aegis-agent-governance/
 ├── ci/
 │   └── agent-governance-gate.yml             # CI/CD governance gate workflow
 ├── docs/
+│   ├── aegis_logo.svg                        # Hero shield & DAG vector emblem
+│   ├── benchmarks_card.svg                   # Verified benchmarks comparison card
+│   ├── dashboard_preview.svg                 # Interactive DAG diff & SPRT preview
 │   ├── architecture_diagram.svg              # System architecture vector diagram
 │   ├── architecture_diagram.html             # Interactive HTML architecture diagram
 │   └── rfcs/

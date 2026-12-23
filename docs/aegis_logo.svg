@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Aegis Agent Governance Shield Emblem">
+  <defs>
+    <linearGradient id="shieldBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="shieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="52%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle radial aura -->
+  <circle cx="70" cy="70" r="64" fill="url(#glow)"/>
+
+  <!-- Shield outer frame -->
+  <path d="M70 10 L118 28 V68 C118 98 97 119 70 130 C43 119 22 98 22 68 V28 Z"
+        fill="url(#shieldBg)" stroke="url(#shieldStroke)" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Inner precision rim -->
+  <path d="M70 17 L111 32.5 V67.5 C111 93.5 93 112 70 122 C47 112 29 93.5 29 67.5 V32.5 Z"
+        fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round"/>
+
+  <!-- Directed Acyclic Graph (DAG) edges inside shield -->
+  <g stroke="url(#edgeGrad)" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <line x1="70" y1="36" x2="48" y2="62"/>
+    <line x1="70" y1="36" x2="92" y2="62"/>
+    <line x1="48" y1="62" x2="70" y2="82"/>
+    <line x1="92" y1="62" x2="70" y2="82"/>
+    <line x1="48" y1="62" x2="54" y2="96"/>
+    <line x1="92" y1="62" x2="86" y2="96"/>
+    <line x1="70" y1="82" x2="70" y2="106"/>
+  </g>
+
+  <!-- DAG Nodes -->
+  <circle cx="70" cy="36" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.8"/>
+  <circle cx="70" cy="36" r="2.6" fill="#38bdf8"/>
+
+  <circle cx="48" cy="62" r="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <circle cx="48" cy="62" r="2.4" fill="#38bdf8"/>
+
+  <circle cx="92" cy="62" r="6.5" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5"/>
+  <circle cx="92" cy="62" r="2.4" fill="#2dd4bf"/>
+
+  <circle cx="70" cy="82" r="7.5" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.8"/>
+  <circle cx="70" cy="82" r="3" fill="#2dd4bf"/>
+
+  <circle cx="54" cy="96" r="5" fill="#0f172a" stroke="#10b981" stroke-width="2.2"/>
+  <circle cx="86" cy="96" r="5" fill="#0f172a" stroke="#10b981" stroke-width="2.2"/>
+
+  <!-- Verified Terminal Gate Node -->
+  <circle cx="70" cy="106" r="7.5" fill="#10b981" stroke="#0f172a" stroke-width="2"/>
+  <path d="M66.8 106.2 L69.1 108.5 L73.6 103.6" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
